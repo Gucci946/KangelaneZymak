@@ -4,51 +4,60 @@ using System.IO;
 using System.Text;
 
 // ============================================================
-// KLASS 1: Kangelane (базовый класс)
+// KLASS 1: Kangelane (põhiklass)
 // ============================================================
 class Kangelane
 {
-    private string nimi;
-    private string asukoht;
+    // Privaatsed isendiväljad — väljastpoolt nähtamatud
+    private string nimi;      // kangelase nimi
+    private string asukoht;   // linn, kus kangelane tegutseb
 
+    // Konstruktor — määrab nime ja asukoha väärtused
     public Kangelane(string nimi, string asukoht)
     {
         this.nimi = nimi;
         this.asukoht = asukoht;
     }
 
+    // Omadus Nimi — võimaldab lugeda ja muuta nime
     public string Nimi
     {
         get { return nimi; }
         set { nimi = value; }
     }
 
+    // Omadus Asukoht — võimaldab lugeda ja muuta asukohta
     public string Asukoht
     {
         get { return asukoht; }
         set { asukoht = value; }
     }
 
+    // Meetod: päästab 95% ohus olevatest inimestest (ümardatult)
     public virtual int Paasta(int ohus)
     {
         return (int)Math.Round(ohus * 0.95, MidpointRounding.AwayFromZero);
     }
 
+    // Meetod: tagastab kirjelduse kangelase vormi kohta
     public virtual string Vormiriietus()
     {
         return $"{nimi} kannab lihtsat kangelase kostüümi — tumedat mantlit ja maski.";
     }
 
+    // Meetod: tagastab kangelase isikupärase tervituse
     public virtual string Tervitus()
     {
         return $"Tere! Mina olen {nimi} ja kaitse {asukoht} elanikke!";
     }
 
+    // Meetod: annab teada, kas kangelane on missioonil või vaba
     public virtual string MissiooniStaatus()
     {
         return $"{nimi} on praegu vaba ja valmis missiooniks!";
     }
 
+    // ToString: tagastab kangelase lühikirjelduse tekstina
     public override string ToString()
     {
         return $"[Kangelane] {nimi} | Asukoht: {asukoht}";
@@ -57,39 +66,49 @@ class Kangelane
 
 
 // ============================================================
-// KLASS 2: SuperKangelane (наследует Kangelane)
+// KLASS 2: SuperKangelane — pärib klassist Kangelane
 // ============================================================
 class SuperKangelane : Kangelane
 {
+    // Lisaomadus: osavus vahemikus [1.0, 5.0), määratakse juhuslikult
     private double osavus;
+
+    // Üks juhuslikuarvu generaator kogu klassi jaoks (static)
     private static Random rnd = new Random();
 
+    // Konstruktor — kutsub välja põhiklassi konstruktori ja määrab osavuse
     public SuperKangelane(string nimi, string asukoht) : base(nimi, asukoht)
     {
+        // NextDouble() annab [0.0, 1.0), *4 → [0.0, 4.0), +1 → [1.0, 5.0)
         osavus = Math.Round(1.0 + rnd.NextDouble() * 4.0, 2);
     }
 
+    // Omadus Osavus — ainult lugemiseks (get)
     public double Osavus
     {
         get { return osavus; }
     }
 
+    // Override: päästab (95 + osavus)% inimestest — rohkem kui tavakangelane
     public override int Paasta(int ohus)
     {
         double protsent = (95.0 + osavus) / 100.0;
         return (int)Math.Round(ohus * protsent, MidpointRounding.AwayFromZero);
     }
 
+    // Override: superkangelase eriline kostüümi kirjeldus
     public override string Vormiriietus()
     {
         return $"{Nimi} kannab erikostüümi — sätendavat superkangelase ülikonda superosavusega {osavus}!";
     }
 
+    // Override: efektne tervitus suurtähtedega
     public override string Tervitus()
     {
         return $"[SUPER] {Nimi.ToUpper()} on siin — {Asukoht} on kaitstud!";
     }
 
+    // Override: superkangelane on sageli juba missioonil (60% tõenäosus)
     public override string MissiooniStaatus()
     {
         if (rnd.NextDouble() < 0.6)
@@ -98,6 +117,7 @@ class SuperKangelane : Kangelane
             return $"{Nimi} on vaba ja valmis uueks missiooniks!";
     }
 
+    // Override: lisab osavuse info kirjeldusele
     public override string ToString()
     {
         return $"[SuperKangelane] {Nimi} | Asukoht: {Asukoht} | Osavus: {osavus}";
@@ -106,35 +126,39 @@ class SuperKangelane : Kangelane
 
 
 // ============================================================
-// KLASS 3: Program
+// KLASS 3: Program — põhiloogika ja käivitamine
 // ============================================================
 class Program
 {
+    // Staatiline nimekiri kõigi loodud kangelaste hoidmiseks
     static List<Kangelane> kangelased = new List<Kangelane>();
 
-    // Ищем andmed.txt в нескольких местах — для любого способа запуска
+    // Otsib faili mitmest asukohast — töötab igasuguse käivitusviisiga
     static string LeiaFail(string failinimi)
     {
-        // 1. Папка с .exe (bin\Debug\net...)
+        // 1. Käivitatava faili (.exe) kaust
         string exeDir = AppDomain.CurrentDomain.BaseDirectory;
         string tee1 = Path.Combine(exeDir, failinimi);
         if (File.Exists(tee1)) return tee1;
 
-        // 2. Текущая рабочая папка
+        // 2. Praegune töökaust
         string tee2 = Path.Combine(Directory.GetCurrentDirectory(), failinimi);
         if (File.Exists(tee2)) return tee2;
 
-        // 3. Корень проекта (3 уровня вверх от bin\Debug\net8.0\)
+        // 3. Projekti juurkaust (3 taset ülespoole bin\Debug\net...\)
         string tee3 = Path.GetFullPath(Path.Combine(exeDir, "..", "..", "..", failinimi));
         if (File.Exists(tee3)) return tee3;
 
+        // Faili ei leitud — tagastame null
         return null;
     }
 
+    // Staatiline meetod: loeb kangelased failist ja lisab nimekirja
     static void LoeKangelasedFailist(string failinimi)
     {
         string tegelikTee = LeiaFail(failinimi);
 
+        // Kui faili ei leita, kuvame veateate ja lõpetame meetodi
         if (tegelikTee == null)
         {
             Console.WriteLine($"VIGA: faili '{failinimi}' ei leitud!");
@@ -145,20 +169,24 @@ class Program
 
         Console.WriteLine($"Fail leitud: {tegelikTee}");
 
+        // Loeme kõik read failist UTF-8 kodeeringus
         string[] read = File.ReadAllLines(tegelikTee, Encoding.UTF8);
 
         foreach (string rida in read)
         {
+            // Jätame tühjad read vahele
             if (string.IsNullOrWhiteSpace(rida)) continue;
 
+            // Jagame rea '/' märgi järgi kaheks osaks
             string[] osad = rida.Split('/');
             if (osad.Length < 2) continue;
 
-            string nimiOsa = osad[0].Trim();
-            string asukohtOsa = osad[1].Trim();
+            string nimiOsa = osad[0].Trim();  // nt "Superman*" või "Batman"
+            string asukohtOsa = osad[1].Trim();  // nt "London"
 
+            // Kui nimes on '*', loome SuperKangelase, muidu Kangelase
             bool onSuper = nimiOsa.Contains("*");
-            string puhasNimi = nimiOsa.Replace("*", "").Trim();
+            string puhasNimi = nimiOsa.Replace("*", "").Trim(); // eemaldame '*' nimest
 
             if (onSuper)
                 kangelased.Add(new SuperKangelane(puhasNimi, asukohtOsa));
@@ -169,6 +197,7 @@ class Program
         Console.WriteLine($"OK: Loeti {kangelased.Count} kangelast.\n");
     }
 
+    // Abimeetod: kuvab ühe kangelase kogu info konsoolis
     static void KuvaKangelaneInfo(Kangelane k, int ohusOlev)
     {
         Console.WriteLine(new string('-', 55));
@@ -182,18 +211,20 @@ class Program
         Console.WriteLine();
     }
 
+    // Programmi käivituspunkt
     static void Main(string[] args)
     {
-        // ИСПРАВЛЕНИЕ: UTF-8 чтобы эстонские буквы отображались правильно
+        // Seadistame konsoolile UTF-8 kodeeringu, et täpitähed kuvataks õigesti
         Console.OutputEncoding = Encoding.UTF8;
         Console.InputEncoding = Encoding.UTF8;
 
         Console.WriteLine("=== KANGELASTE AGENTUURI INFOSUSTEEM ===");
         Console.WriteLine();
 
-        // 1. Читаем файл
+        // 1. Loeme kangelased failist nimekirja
         LoeKangelasedFailist("andmed.txt");
 
+        // Kui nimekiri on tühi, lõpetame programmi
         if (kangelased.Count == 0)
         {
             Console.WriteLine("Nimekirjas pole kangelasi. Kontrolli andmed.txt faili.");
@@ -201,25 +232,26 @@ class Program
             return;
         }
 
-        // 2. Ищем одного обычного и одного супергероя
+        // 2. Valime nimekirjast vähemalt ühe tava- ja ühe superkangelase
         Kangelane tavakangelane = null;
         SuperKangelane superKangelane = null;
 
         foreach (Kangelane k in kangelased)
         {
+            // Kontrollime, kas tegemist on SuperKangelanega (is-operaator)
             if (k is SuperKangelane sk && superKangelane == null)
                 superKangelane = sk;
             else if (!(k is SuperKangelane) && tavakangelane == null)
                 tavakangelane = k;
         }
 
-        // 3. Выводим всех
+        // 3. Kuvame kõik kangelased nimekirjast koos kogu infoga
         Console.WriteLine("KOIK KANGELASED NIMEKIRJAS:");
         Console.WriteLine();
         foreach (Kangelane k in kangelased)
             KuvaKangelaneInfo(k, 1000);
 
-        // 4. Сравнение
+        // 4. Võrdleme tavakangelast ja superkangelast omavahel
         Console.WriteLine("VORDLUS: Tavakangelane vs SuperKangelane");
         Console.WriteLine(new string('-', 55));
 
@@ -234,7 +266,7 @@ class Program
             Console.WriteLine($"  SuperKangelane paastab rohkem: {paastasSuper - paastasTava} inimest!");
         }
 
-        // 5. Итого
+        // 5. Arvutame kõigi kangelaste poolt päästetud inimeste koguarvu
         Console.WriteLine();
         Console.WriteLine("KOKKUVOTE: Koik kangelased koos (1000 ohus):");
         Console.WriteLine(new string('-', 55));
@@ -249,19 +281,25 @@ class Program
         Console.WriteLine($"  KOKKU: {kokku} paastetut koigilt kangelastelt");
         Console.WriteLine();
 
+        // 6. Vastused teoreetilistele küsimustele
         Console.WriteLine("TEOREETILISED KUSIMUSED:");
         Console.WriteLine();
+        // virtual ja override võimaldavad alamklassidel meetodeid ümber defineerida
         Console.WriteLine("  1. virtual/override - võimaldab aliklassidel oma");
         Console.WriteLine("     käitumist määrata, säilitades ühise liidese.");
         Console.WriteLine();
+        // Liides IPaastja looks ühise lepingu eri kangelase tüüpide vahel
         Console.WriteLine("  2. Liides IPaastja võiks nõuda meetodit Paasta(),");
         Console.WriteLine("     mida saaks kasutada ka robotid, loomad jne.");
         Console.WriteLine();
+        // Koguarvu saab lihtsalt tsükliga kokku liita
         Console.WriteLine("  3. Kogupäästetuid saab arvutada foreach-tsükliga.");
         Console.WriteLine();
+        // Programmi saab laiendada uute kangelase tüüpidega
         Console.WriteLine("  4. Lisaklassid: RobotKangelane, NoorKangelane jne.");
         Console.WriteLine();
 
+        // Ootame kasutaja sisestust enne programmi sulgemist
         Console.WriteLine("Vajuta Enter et lopetada...");
         Console.ReadLine();
     }
